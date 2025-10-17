@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Face Recognition AI</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80') 
+                no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    backdrop-filter: blur(5px);
+  }
+
+  h1 {
+    margin-top: 20px;
+    font-size: 2.5rem;
+    text-shadow: 2px 2px 8px #000;
+  }
+
+
+  #videoStream {
+    margin-top: 20px;
+    border: 5px solid #19c37d;
+    border-radius: 15px;
+    box-shadow: 0 0 20px #19c37d;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  #videoStream:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px #00ff90;
+  }
+
+
+
+  .controls {
+    margin-top: 20px;
+    display: flex;
+    gap: 20px;
+  }
+
+  button {
+    padding: 12px 25px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+
+  button#startBtn {
+    background-color: #19c37d;
+    color: #fff;
+  }
+
+  button#startBtn:hover {
+    background-color: #14a568;
+    transform: scale(1.05);
+  }
+
+  button#stopBtn {
+    background-color: #ff4b5c;
+    color: #fff;
+  }
+
+  button#stopBtn:hover {
+    background-color: #e04352;
+    transform: scale(1.05);
+  }
+
+
+
+  #feedback {
+    margin-top: 20px;
+    padding: 15px 20px;
+    background: rgba(25, 195, 125, 0.2);
+    border: 2px solid #19c37d;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    min-width: 300px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 15px rgba(25, 195, 125, 0.5);
+  }
+</style>
+</head>
+<body>
+  <h1>Face Recognition AI</h1>
+
+  <video id="videoStream" width="640" height="480" autoplay></video>
+
+  <div class="controls">
+    <button id="startBtn">Start Recognition</button>
+    <button id="stopBtn">Stop Recognition</button>
+  </div>
+
+  <div id="feedback">Status: Idle</div>
+
+<script>
+  const feedback = document.getElementById('feedback');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const videoStream = document.getElementById('videoStream');
+  let recognitionInterval;
+
+ 
+  
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+      videoStream.srcObject = stream;
+    })
+    .catch(err => {
+      console.error("Error accessing camera: ", err);
+      feedback.textContent = "Error: Cannot access camera";
+      speak("Error. Cannot access camera.");
+    });
+
+    
+  function speak(text) {
+    const synth = window.speechSynthesis;
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = synth.getVoices();
+    const femaleVoice = voices.find(v =>
+      v.name.toLowerCase().includes('female') ||
+      v.name.toLowerCase().includes('zira') ||
+      v.name.toLowerCase().includes('samantha')
+    );
+    if (femaleVoice) utter.voice = femaleVoice;
+    utter.pitch = 1.2;
+    utter.rate = 1;
+    synth.cancel();
+    synth.speak(utter);
+  }
+
+  
+  startBtn.addEventListener('click', () => {
+    feedback.textContent = "Status: Recognizing faces...";
+    videoStream.style.borderColor = "#00ff90";
+    speak("Recognition started");
+
+    recognitionInterval = setInterval(() => {
+      const detectedFaces = Math.floor(Math.random() * 5); // Simulate 0–4 faces
+      feedback.textContent = `Status: ${detectedFaces} face(s) detected`;
+      speak(`${detectedFaces} face${detectedFaces !== 1 ? 's' : ''} detected`);
+    }, 2000);
+  });
+
+ 
+  stopBtn.addEventListener('click', () => {
+    feedback.textContent = "Status: Stopped";
+    videoStream.style.borderColor = "#19c37d";
+    clearInterval(recognitionInterval);
+    speak("Recognition stopped");
+  });
+
+  
+  window.speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
